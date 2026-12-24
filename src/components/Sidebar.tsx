@@ -1,3 +1,4 @@
+import { measure } from "../measure";
 import React from "react";
 import { CanvasActions, GlobalContext } from "./GlobalContext";
 import { convertRoomsToStl } from "../three/roomsToStl";
@@ -51,6 +52,7 @@ export const Sidebar = () => {
                       type: CanvasActions.SET_ROOMS,
                       rooms: JSON.parse(json),
                     });
+                    measure("plan/import");
                   }
                 };
                 reader.readAsText(file);
@@ -74,6 +76,7 @@ export const Sidebar = () => {
               new Blob([JSON.stringify(state.rooms)]),
               "floorplansave.json",
             );
+            measure("plan/save");
           }}
         >
           <SaveAlt className="mb-0.5 mr-2" />
@@ -85,6 +88,7 @@ export const Sidebar = () => {
         disabled={state.rooms.length === 0}
         onClick={() => {
           convertRoomsToStl(state.rooms);
+          measure("plan/stl");
         }}
       >
         <ViewInAr className="mb-0.5 mr-2" />
@@ -95,6 +99,7 @@ export const Sidebar = () => {
           className="mx-5 rounded-md border-2 border-red-300 p-2 text-red-200 enabled:hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
           disabled={state.rooms.length === 0}
           onClick={() => {
+            measure("plan/clear");
             dispatch({ type: CanvasActions.CLEAR_CANVAS });
           }}
         >

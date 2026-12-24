@@ -1,3 +1,4 @@
+import { measure } from "../measure";
 import Konva from "konva";
 import React, { useEffect } from "react";
 import { Circle, Layer, Rect, Text, Shape, Stage } from "react-konva";
@@ -34,6 +35,7 @@ export type Box = {
 const Canvas = () => {
   const { state, dispatch } = React.useContext(GlobalContext);
 
+  const dragOrigin = React.useRef<{x:number; y:number} | null>(null);
   const [boxes, setBoxes] = React.useState<Box[]>(state.rooms);
   const [corners, setCorners] = React.useState<Corner[]>(
     state.rooms.flatMap((room) => room.corners),
@@ -186,6 +188,7 @@ const Canvas = () => {
           )[0];
           setBoxes([...boxes, selectedCornersRoom]);
         }
+        dragOrigin.current = { x: nearestCorner.x, y: nearestCorner.y };
         setDraggingCorner(nearestCorner);
       } else {
         setSelectedCorner(null);
@@ -196,6 +199,13 @@ const Canvas = () => {
       state.mode === ToolMode.CREATE_WINDOW
     ) {
       if (newCorner) {
+        if (newBox) {
+          const [a, b] = newBox.corners;
+          if (a.x !== b.x && a.y !== b.y) {
+            measure(newBox.type === BoxType.ROOM ? "plan/room" :
+              newBox.type === BoxType.DOOR ? "plan/door" : "plan/window");
+          }
+        }
         setNewBox(null);
         setNewCorner(null);
         dispatch({ type: CanvasActions.CHANGE_MODE, mode: ToolMode.NONE });
@@ -223,6 +233,7 @@ const Canvas = () => {
           corners: [firstCorner, nextCorner],
           type: roomType,
         };
+        measure("plan/start");
         setNewBox(room);
         setBoxes([...boxes, room]);
       }
@@ -231,6 +242,9 @@ const Canvas = () => {
 
   const handleMouseUp = (e: Konva.KonvaEventObject<MouseEvent>) => {
     if (draggingCorner) {
+      const start = dragOrigin.current;
+      if (start && (start.x !== draggingCorner.x || start.y !== draggingCorner.y)) measure("plan/resize");
+      dragOrigin.current = null;
       setDraggingCorner(null);
 
       const newXSnappingPoints = boxes.flatMap((room) => {

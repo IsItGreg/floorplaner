@@ -1,3 +1,4 @@
+import { measure } from "../measure";
 import {
   AddCircle,
   AddBox,
@@ -25,6 +26,8 @@ export const Toolbox = () => {
         exclusive
         onChange={(_, mode) => {
           if (mode) {
+            if ([ToolMode.CREATE_ROOM, ToolMode.CREATE_DOOR, ToolMode.CREATE_WINDOW].includes(mode))
+              measure("plan/tool");
             dispatch({ type: CanvasActions.CHANGE_MODE, mode });
           }
         }}
