@@ -107,6 +107,14 @@ export const Sidebar = () => {
           Clear Canvas
         </button>
       </Tooltip>
+      <a
+        href="/privacy/"
+        target="_blank"
+        rel="noopener"
+        className="self-center text-sm text-slate-300 underline underline-offset-4 hover:text-white"
+      >
+        Privacy
+      </a>
     </div>
   );
 };
